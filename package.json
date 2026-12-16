@@ -1,0 +1,54 @@
+{
+  "name": "better-design",
+  "version": "0.1.0",
+  "description": "设计工坊：把 dsh-ppt 与 dsh-guizang-design 融合成一个轻量插件——可编辑 PPTX/网页放映、网页 PPT、图文卡片、网页排版、去 AI 味、个人语气档案与作品库。",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "README.md",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.1-rc.2"
+  },
+  "dependencies": {
+    "@office-kit/pptx": "0.21.0",
+    "csv-parse": "6.1.0",
+    "fflate": "0.8.3",
+    "jsep": "1.4.0",
+    "latex-utensils": "7.0.0",
+    "playwright": "^1.60.0",
+    "puppeteer-core": "^24.0.0",
+    "subset-font": "^2.9.0",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/libreoffice-kit": "0.1.5 || 0.2.3 || 0.2.4 || 0.2.5"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/libreoffice-kit": {
+      "optional": true
+    }
+  },
+  "license": "AGPL-3.0-only"
+}

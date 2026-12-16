@@ -1,0 +1,5 @@
+# better-design bundle layer：设计工坊（演示文稿、网页、卡片、排版、去 AI 味、语气档案与作品库）。
+- insert:
+    - id: better-design
+      name: better-design
+      config: {}
