@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周报整理 · 预约演示</title>
+<style>
+:root { --ink: #1f2328; --paper: #faf9f5; --accent: #0b5fff; --muted: #4f5866; --line: #d9dde4; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, "Microsoft YaHei", sans-serif; background: var(--paper); color: var(--ink); line-height: 1.7; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.2; margin: 12px 0; }
+h2 { font-size: 24px; margin: 0 0 8px; }
+p { max-width: 36em; margin: 0 0 16px; }
+.cta { display: inline-block; padding: 12px 20px; background: var(--accent); color: #f5f8ff; text-decoration: none; border-radius: 6px; font-weight: 600; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #0b5fff; outline-offset: 2px; }
+img { max-width: 100%; height: auto; }
+section { margin-top: 48px; }
+label { display: block; margin: 12px 0 4px; }
+input { padding: 8px; border: 1px solid var(--line); border-radius: 4px; width: 100%; max-width: 320px; }
+button { padding: 10px 16px; border: 1px solid var(--accent); background: var(--accent); color: #f5f8ff; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p>周报整理 · 给运营团队</p>
+<h1>把每周报表从 3 小时压到 15 分钟</h1>
+<p>把 Excel 和群聊里的数字拖进来，自动整理成一页可核对的周报。数据只在本机处理。</p>
+<a class="cta" href="#contact">预约演示</a>
+</header>
+<section>
+<h2>它做什么</h2>
+<p>把三张表合成一页：本周完成、下周计划、需要你拍板的事。每一项都带原始数字，可点回来源。</p>
+<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='640' height='360' fill='%23e8eef8'/%3E%3Ctext x='20' y='40' font-size='20'%3E%E5%91%A8%E6%8A%A5%E7%A4%BA%E4%BE%8B%3C/text%3E%3C/svg%3E" alt="周报示例：三栏数据与结论" width="640" height="360">
+</section>
+<section id="contact">
+<h2>预约演示</h2>
+<form action="#contact" method="get">
+<label for="email">工作邮箱</label>
+<input id="email" name="email" type="email" required>
+<button type="submit">预约演示</button>
+</form>
+</section>
+</main>
+</body>
+</html>

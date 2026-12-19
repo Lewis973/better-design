@@ -1,0 +1,14 @@
+{
+  "createdAt": "2026-12-18T15:58:49.065Z",
+  "file": "D:\\Deepseek Harness\\Work\\better-design\\skills\\_shared\\tests\\fixtures\\page-good.html",
+  "items": [
+    "title: 周报整理 · 预约演示",
+    "heading: h1:把每周报表从 3 小时压到 15 分钟",
+    "heading: h2:它做什么",
+    "heading: h2:预约演示",
+    "link: {\"text\":\"预约演示\",\"href\":\"#contact\"}",
+    "form: {\"action\":\"#contact\",\"method\":\"get\",\"fields\":[\"email:email\",\":submit\"]}",
+    "interaction: {\"tag\":\"input\",\"text\":\"\",\"type\":\"email\"}",
+    "interaction: {\"tag\":\"button\",\"text\":\"预约演示\",\"type\":\"submit\"}"
+  ]
+}

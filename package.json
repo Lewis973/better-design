@@ -1,6 +1,6 @@
 {
   "name": "better-design",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "设计工坊：把 dsh-ppt 与 dsh-guizang-design 融合成一个轻量插件——可编辑 PPTX/网页放映、网页 PPT、图文卡片、网页排版、去 AI 味、个人语气档案与作品库。",
   "type": "module",
   "main": "./lib/index.js",
@@ -9,9 +9,13 @@
     "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
+  "scripts": {
+    "test": "node --test \"skills/_shared/tests/*.test.mjs\""
+  },
   "files": [
     "lib",
     "skills",
+    "gallery",
     "README.md",
     "cordis.patch.yml"
   ],
