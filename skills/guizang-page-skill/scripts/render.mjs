@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { resolve, dirname } from 'path';
-import { embedFonts, fontLinkTag } from './gz-fonts.mjs';
+import { embedFonts, fontLinkTag } from '../../_shared/guizang/gz-fonts.mjs';
 
 const args = process.argv.slice(2);
 function takeFlag(name, withValue = true) {
@@ -857,7 +857,7 @@ let colors = theme.colors;
 let themeId = themeArg || meta.theme || theme.default;
 if (brand) {
   try {
-    brandCss = execFileSync(process.execPath, [resolve(scriptDir, 'gz-theme.mjs'), 'brand', brand, '--family', family], { encoding: 'utf-8' }).trim();
+    brandCss = execFileSync(process.execPath, [resolve(scriptDir, '../../_shared/guizang/gz-theme.mjs'), 'brand', brand, '--family', family], { encoding: 'utf-8' }).trim();
     const v = (k) => (brandCss.match(new RegExp(`${k}:(#[0-9a-f]{6})`, 'i')) || [])[1];
     colors = [{ id: 'brand', name: '品牌色', en: 'Brand', scheme: 'light', paper: v('--paper'), ink: v('--ink'), accent: v('--accent') }, ...colors];
     themeId = 'brand';

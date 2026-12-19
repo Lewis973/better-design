@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// better-design · Hallmark 风格交付检查（含无障碍 / 性能 / 安全）
+// better-design · audit：技术质量检查（无障碍 / 性能 / 主题 / 响应式，P0–P3）
 // 用法：
-//   node delivery-check.mjs <page.html> --goal "访客来干什么" --cta "主按钮文字或选择器"
+//   node audit.mjs <page.html> --goal "访客来干什么" --cta "主按钮文字或选择器"
 //        [--widths 320,360,390,414,480,768,1024,1280,1440] [--json] [--out report.md]
 //        [--baseline baseline.json] [--save-baseline baseline.json]
 // 只读检查；不改页面。退出码 0 = 通过，1 = 有失败，2 = 用法错误。
@@ -19,8 +19,8 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--goal' || a === '--cta' || a === '--out' || a === '--widths' || a === '--baseline' || a === '--save-baseline') opt[a.slice(2)] = argv[++i];
   else if (!a.startsWith('--')) fileArg = a;
 }
-function die(msg) { console.error('delivery-check: ' + msg); process.exit(2); }
-if (!fileArg) die('用法：node delivery-check.mjs <page.html> --goal "..." --cta "..."');
+function die(msg) { console.error('audit: ' + msg); process.exit(2); }
+if (!fileArg) die('用法：node audit.mjs <page.html> --goal "..." --cta "..."');
 if (!opt.goal) die('需要 --goal：访客来这个页面要完成什么');
 if (!opt.cta) die('需要 --cta：主按钮的文字或 CSS 选择器');
 const abs = resolve(fileArg);
@@ -251,6 +251,18 @@ if (secData.inlineHandlers) secIssues.push({ level: 'fail', rule: 'inline-handle
 if (secData.blankNoRel) secIssues.push({ level: 'warn', rule: 'noopener', detail: secData.blankNoRel + ' 个 target=_blank 链接没有 rel=noopener' });
 const security = { ok: !secIssues.some((i) => i.level === 'fail'), issues: secIssues, ...secData };
 
+// ---------- theming ----------
+const themeData = await page.evaluate(() => {
+  const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+  const vars = new Set();
+  for (const m of css.matchAll(/--([\w-]+)\s*:/g)) vars.add(m[1]);
+  return { tokens: vars.size, darkQuery: /prefers-color-scheme\s*:\s*dark/i.test(css), colorScheme: /(?:^|[;{\s])color-scheme\s*:/i.test(css) || !!document.querySelector('meta[name="color-scheme"]') };
+});
+const themeIssues = [];
+if (!themeData.tokens) themeIssues.push({ level: 'warn', rule: 'no-tokens', detail: '没有 CSS 变量（设计令牌）：颜色/间距散落在样式里' });
+if (!themeData.darkQuery && !themeData.colorScheme) themeIssues.push({ level: 'warn', rule: 'dark-mode', detail: '未声明深色主题（prefers-color-scheme / color-scheme）' });
+const theming = { ok: themeData.tokens > 0, ...themeData, issues: themeIssues };
+
 const inventoryData = await page.evaluate(() => {
   const txt = (e) => (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim();
   return {
@@ -296,14 +308,45 @@ const checks = {
   performance,
   security,
   inventory,
+  theming,
 };
 const pass = Object.values(checks).every((c) => c.ok);
-const result = { file: abs, goal: opt.goal, cta: opt.cta, widths, checks, pass, pageErrors };
+
+// ---------- findings: P0 (blocking) → P3 (polish) ----------
+const findings = [];
+const F = (priority, id, title, detail) => findings.push({ priority, id, title, detail });
+if (!checks.goal.ok) F('P1', 'goal', '页面任务未声明', '需要 --goal：访客来这个页面要完成什么');
+if (!checks.overflow.ok) F('P1', 'overflow', '横向溢出（' + checks.overflow.failures.length + ' 个宽度）', checks.overflow.failures.map((f) => f.width + 'px: scrollWidth ' + f.scrollWidth + ' > ' + f.innerWidth + '（' + f.offenders.slice(0, 3).map((o) => o.tag + '.' + o.cls).join('、') + '）').join('； '));
+if (!checks.ctaFirstScreen.ok) {
+  const ctaFound = widthResults.some((w) => w.cta.found);
+  const badAction = widthResults.find((w) => w.cta.found && ['none', 'anchor-missing', 'javascript-url'].includes(w.cta.action));
+  if (!ctaFound) F('P0', 'cta', '找不到主按钮', '在页面上找不到 --cta 指定的主按钮');
+  else if (badAction) F('P0', 'cta-action', '主按钮没有可用去向', 'action=' + badAction.cta.action + ' href=' + (badAction.cta.href || '') + '：点了不会到任何地方');
+  else F('P1', 'cta-first-screen', '主按钮不在首屏 / 被遮挡', checks.ctaFirstScreen.failures.slice(0, 5).map((f) => f.width + 'px: inFirstScreen=' + f.inFirstScreen + ' hit=' + f.hit).join('； '));
+}
+if (!contrast.ok) F('P1', 'contrast', '对比度不足（' + contrast.failures.length + ' 项）', contrast.failures.slice(0, 5).map((f) => f.tag + '.' + f.cls + ' 「' + f.text + '」 ' + f.ratio + ' < ' + f.need).join('； '));
+if (!focus.ok) { const noInd = focus.runs.flatMap((r) => r.noIndicator.map((x) => r.width + 'px ' + x.tag + '「' + x.text + '」')); F('P1', 'focus', '键盘焦点不可见', noInd.slice(0, 5).join('； ') || 'Tab 无法到达全部可聚焦元素'); }
+if (!checks.a11y.ok) {
+  for (const i of a11yData) {
+    const p1 = ['label', 'img-alt', 'name'].includes(i.rule) ? 'P1' : 'P2';
+    F(p1, 'a11y-' + i.rule, '无障碍：' + i.rule, i.detail);
+  }
+}
+for (const i of perfIssues) F(i.level === 'fail' ? 'P1' : 'P3', 'perf-' + i.rule, '性能：' + i.rule, i.detail);
+for (const i of secIssues) F(i.level === 'fail' ? 'P1' : 'P3', 'security-' + i.rule, '安全：' + i.rule, i.detail);
+if (!checks.inventory.ok) F('P1', 'inventory', '改版前后清单少了 ' + inventory.missing.length + ' 项', inventory.missing.slice(0, 5).join('； '));
+if (!theming.ok) F('P2', 'theming-tokens', '没有 CSS 变量（设计令牌）', '把颜色/间距收敛成 :root 变量，改主题时不必满文件找');
+if (!themeData.darkQuery && !themeData.colorScheme) F('P3', 'theming-dark', '未声明深色主题', '可加 prefers-color-scheme / color-scheme');
+if (pageErrors.length) F('P1', 'pageerror', '页面加载有 JS 错误', pageErrors.slice(0, 3).join('； '));
+const PRANK = { P0: 0, P1: 1, P2: 2, P3: 3 };
+findings.sort((a, b) => PRANK[a.priority] - PRANK[b.priority]);
+
+const result = { file: abs, goal: opt.goal, cta: opt.cta, widths, checks, findings, pass, pageErrors };
 
 if (opt.json) console.log(JSON.stringify(result, null, 2));
 else {
   const L = [];
-  L.push('# 交付检查 · ' + basename(abs));
+  L.push('# Audit · ' + basename(abs));
   L.push('');
   L.push('- 页面任务（访客来干什么）：' + opt.goal);
   L.push('- 主按钮：' + opt.cta);
@@ -312,22 +355,21 @@ else {
   L.push('');
   L.push('| 检查 | 结果 |');
   L.push('| --- | --- |');
-  const label = { goal: '页面任务', overflow: '横向溢出', ctaFirstScreen: '主按钮在首屏且可点', contrast: '对比度', focus: '键盘焦点', a11y: '无障碍', performance: '性能', security: '安全', inventory: '改版前后清单' };
+  const label = { goal: '页面任务', overflow: '横向溢出', ctaFirstScreen: '主按钮在首屏且可点', contrast: '对比度', focus: '键盘焦点', a11y: '无障碍', performance: '性能', security: '安全', inventory: '改版前后清单', theming: '主题（设计令牌）' };
   for (const [k, c] of Object.entries(checks)) L.push('| ' + label[k] + ' | ' + (c.ok ? 'PASS' : 'FAIL') + ' |');
   L.push('');
-  L.push('## 细节');
-  if (!checks.overflow.ok) { L.push('- 溢出：'); for (const f of checks.overflow.failures) L.push('  - ' + f.width + 'px: scrollWidth ' + f.scrollWidth + ' > ' + f.innerWidth + '；' + f.offenders.slice(0, 4).map((o) => o.tag + '.' + o.cls).join('、')); }
-  if (!checks.ctaFirstScreen.ok) { L.push('- 主按钮失败：'); for (const f of checks.ctaFirstScreen.failures.slice(0, 8)) L.push('  - ' + f.width + 'px: found=' + f.found + ' visible=' + f.visible + ' inFirstScreen=' + f.inFirstScreen + ' hit=' + f.hit + ' action=' + f.action + ' rect=' + JSON.stringify(f.rect || null)); }
-  if (!contrast.ok) { L.push('- 对比度失败（' + contrast.failures.length + ' 项）：'); for (const f of contrast.failures.slice(0, 8)) L.push('  - ' + f.tag + '.' + f.cls + ' 「' + f.text + '」 ' + f.ratio + ' < ' + f.need + '（' + f.color + ' on ' + f.bg + '）'); }
-  if (!focus.ok) { for (const run of focus.runs) if (!run.ok) L.push('- 焦点 ' + run.width + 'px：' + run.reached + '/' + run.total + ' 可达；无焦点指示：' + (run.noIndicator.map((x) => x.tag + '「' + x.text + '」').join('、') || '无')); }
-  if (!checks.a11y.ok) { for (const i of a11yData.slice(0, 12)) L.push('- a11y [' + i.rule + '] ' + i.detail); }
-  if (performance.issues.length) for (const i of performance.issues) L.push('- 性能 [' + i.level + '] ' + i.detail);
-  if (secIssues.length) for (const i of secIssues) L.push('- 安全 [' + i.level + '] ' + i.detail);
-  if (!checks.inventory.ok) { L.push('- 改版前后清单：少了 ' + inventory.missing.length + ' 项'); for (const m of inventory.missing.slice(0, 10)) L.push('  - 少了：' + m); }
-  else if (inventory.hasBaseline) L.push('- 改版前后清单：基线 ' + inventory.baselineCount + ' 项全部保留（新增 ' + inventory.added.length + ' 项）');
-  else L.push('- 改版前后清单：未提供 --baseline（可用 --save-baseline 先存一份）');
+  if (!findings.length) L.push('没有发现技术问题。');
+  for (const p of ['P0', 'P1', 'P2', 'P3']) {
+    const fsx = findings.filter((f) => f.priority === p);
+    if (!fsx.length) continue;
+    L.push('## ' + p);
+    for (const f of fsx) L.push('- [' + f.id + '] ' + f.title + ' — ' + f.detail);
+  }
+  if (inventory.hasBaseline && inventory.ok) L.push('');
+  if (inventory.hasBaseline && inventory.ok) L.push('改版前后清单：基线 ' + inventory.baselineCount + ' 项全部保留（新增 ' + inventory.added.length + ' 项）。');
+  if (!inventory.hasBaseline) L.push('改版前后清单：未提供 --baseline（可用 --save-baseline 先存一份）。');
   L.push('');
-  L.push('（只读检查，没有改动页面。）');
+  L.push('（只读检查，没有改动页面。修完再跑一遍 audit / critique。）');
   console.log(L.join('\n'));
   if (opt.out) writeFileSync(resolve(opt.out), L.join('\n') + '\n', 'utf8');
 }

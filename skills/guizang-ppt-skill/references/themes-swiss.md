@@ -30,7 +30,7 @@
 不要直接使用这个颜色。运行：
 
 ```bash
-node <SKILL_ROOT>/scripts/gz-theme.mjs brand "#4D6BFE" --family swiss
+node <PLUGIN_ROOT>/skills/_shared/guizang/gz-theme.mjs brand "#4D6BFE" --family swiss
 ```
 
 把输出的 `[data-theme="brand"]{…}` 贴到 deck `<style>` 的末尾，再把 `data-theme` 改成 `brand`。
@@ -108,7 +108,7 @@ node <SKILL_ROOT>/scripts/gz-theme.mjs brand "#4D6BFE" --family swiss
 ## ❌ 不要做的事
 
 - ❌ **不允许混搭**（例如 IKB 蓝 + 柠檬黄同时出现作高亮）——彻底违反瑞士风"单一锚点色"原则
-- ❌ **不要把用户给的 hex 值直接写进页面**——用 `scripts/gz-theme.mjs --family swiss` 生成受约束的品牌主题；灰色或彩度太低的颜色会被拒绝，这时展示 4 套预设让选
+- ❌ **不要把用户给的 hex 值直接写进页面**——用 `skills/_shared/guizang/gz-theme.mjs --family swiss` 生成受约束的品牌主题；灰色或彩度太低的颜色会被拒绝，这时展示 4 套预设让选
 - ❌ **不要改灰阶变量**——`--paper` / `--grey-1/2/3` / `--ink` 跨主题统一,只换 accent
 - ❌ **不要用渐变**——瑞士风拒绝任何渐变,所有色块必须纯色
 - ❌ **不要给 accent 加阴影 / 圆角 / 透明度**——直角、纯色、不透明,这是瑞士风的硬规则

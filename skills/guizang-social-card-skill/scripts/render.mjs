@@ -4,7 +4,7 @@
 //   node <SKILL_ROOT>/scripts/render.mjs <任务目录|index.html> [--out output] [--no-embed] [--only xhs-01,wechat-1x1]
 //
 // 1. 字体内置：按页面实际用字把字体子集化写进 HTML（首次使用会下载字体到本机缓存），之后离线渲染、结果不受网络影响。
-//    本机登记的商业字体（scripts/gz-fonts.mjs add）也在这一步内置。--no-embed 跳过，改用在线字体。
+//    本机登记的商业字体（skills/_shared/guizang/gz-fonts.mjs add）也在这一步内置。--no-embed 跳过，改用在线字体。
 // 2. 等字体、背景特效（定格帧）和图标就绪。
 // 3. 每张 .poster 按画板原始尺寸截成 PNG，写到 <任务目录>/output/<id>.png；有 .pair-preview 时另存一张预览图。
 // 4. 核对每张图的尺寸是否等于画板尺寸（小红书 1080×1440、方形 1080×1080、宽幅 2100×900）。
@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
-import { embedFonts } from './gz-fonts.mjs'
+import { embedFonts } from '../../_shared/guizang/gz-fonts.mjs'
 
 const args = process.argv.slice(2)
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d)
@@ -30,8 +30,8 @@ const BOARDS = { xhs: [1080, 1440], square: [1080, 1080], wide: [2100, 900] }
 
 const SKILL_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 let html = readFileSync(htmlPath, 'utf8')
-// 模板里截图底图写的是相对 skill 的路径（../assets/screenshot-backgrounds/），任务目录里加载不到：渲染时换成 skill 目录下的实际文件
-html = html.replaceAll('../assets/screenshot-backgrounds/', pathToFileURL(join(SKILL_ROOT, 'assets/screenshot-backgrounds/')).href)
+// 模板里截图底图写的是共享路径（../skills/_shared/guizang/screenshot-backgrounds/），任务目录里加载不到：渲染时换成实际文件
+html = html.replaceAll('../skills/_shared/guizang/screenshot-backgrounds/', pathToFileURL(join(SKILL_ROOT, '..', '_shared', 'guizang', 'screenshot-backgrounds/')).href)
 if (!args.includes('--no-embed')) {
   try {
     const r = await embedFonts(html, { log: (m) => console.log('  ' + m) })

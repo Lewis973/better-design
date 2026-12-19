@@ -30,7 +30,7 @@
 不要直接使用这个颜色。运行：
 
 ```bash
-node <SKILL_ROOT>/scripts/gz-theme.mjs brand "#4D6BFE" --family magazine
+node <PLUGIN_ROOT>/skills/_shared/guizang/gz-theme.mjs brand "#4D6BFE" --family magazine
 ```
 
 把输出的 `[data-theme="brand"]{…}` 贴到 deck `<style>` 的末尾，再把 `data-theme` 改成 `brand`。
@@ -118,7 +118,7 @@ node <SKILL_ROOT>/scripts/gz-theme.mjs brand "#4D6BFE" --family magazine
 ## ❌ 不要做的事
 
 - ❌ **不允许混搭**(例如 ink 取墨水经典的,paper 取沙丘的)——会彻底违和
-- ❌ **不要把用户给的 hex 值直接写进页面**——用 `scripts/gz-theme.mjs` 生成受约束的品牌主题；脚本判定不达标时，展示 5 套预设让选
+- ❌ **不要把用户给的 hex 值直接写进页面**——用 `skills/_shared/guizang/gz-theme.mjs` 生成受约束的品牌主题；脚本判定不达标时，展示 5 套预设让选
 - ❌ **不要直接修改 template.html 里的颜色**——所有颜色都走语义变量,换主题只改 `<html>` 的 `data-theme` 一处
 
 选定主题后在 skill 对话中告诉用户:"用 🖋 墨水经典 / 🌊 靛蓝瓷 ..."并在 deck 项目记录里备注,方便后续迭代时保持一致。

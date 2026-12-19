@@ -29,7 +29,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .bd-btn.ghost{background:transparent}
 .bd-btn:disabled{opacity:.5;cursor:default}
 .bd-input{width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--bg);font-size:12px}
-.bd-input:focus{outline:none;border-color:var(--muted)}
+.bd-input:focus{border-color:var(--muted)}
+.bd-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .bd-hint{font-size:11.5px;color:var(--muted);line-height:1.6}
 .bd-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
 .bd-tab{padding:4px 9px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font-size:11.5px;cursor:pointer}

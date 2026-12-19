@@ -15,7 +15,7 @@ node scripts/render.mjs doc.md annotations.json out.html --style magazine --them
 
 ## 用户给了品牌色或 logo 主色
 
-用 `--brand "#4D6BFE"`（或 `meta.brand`）。渲染器会调用 `scripts/gz-theme.mjs` 把颜色收进本风格精调主题的明度 / 彩度区间，生成一套完整的品牌主题作为初始配色，设置面板里也会多出「品牌色」。终端第一行会打印调整了什么；颜色无法达到可读性要求时会说明原因并退回预设主题。
+用 `--brand "#4D6BFE"`（或 `meta.brand`）。渲染器会调用 `skills/_shared/guizang/gz-theme.mjs` 把颜色收进本风格精调主题的明度 / 彩度区间，生成一套完整的品牌主题作为初始配色，设置面板里也会多出「品牌色」。终端第一行会打印调整了什么；颜色无法达到可读性要求时会说明原因并退回预设主题。
 
 杂志风会把彩度压到 0.12 以内，高饱和的品牌色会变得更克制（例如 #FF2442 → #b75a59）；需要保留鲜艳度时用瑞士风。
 

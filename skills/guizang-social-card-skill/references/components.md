@@ -4,7 +4,7 @@ Shared component spec for both seed templates. Read this when you need to look u
 
 ## Shared design-system components (optional)
 
-Besides the recipe classes below, the seed templates ship the shared `gz-*` components (cover, stats, quote, process, compare, figure, gallery, ledger, chrome) used by every Guizang skill. Their markup and fields are in `references/gz-components.md` (generated). Use them when a recipe has no class for what you need; text sizes come from the `gz-t-<role>` classes shown there.
+Besides the recipe classes below, the seed templates ship the shared `gz-*` components (cover, stats, quote, process, compare, figure, gallery, ledger, chrome) used by every Guizang skill. Their markup and fields are in `skills/_shared/guizang/gz-components.md` (generated). Use them when a recipe has no class for what you need; text sizes come from the `gz-t-<role>` classes shown there.
 
 ## Font Stacks
 
