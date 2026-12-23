@@ -1,6 +1,6 @@
 {
   "name": "better-design",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "设计工坊：把 dsh-ppt 与 dsh-guizang-design 融合成一个轻量插件——可编辑 PPTX/网页放映、网页 PPT、图文卡片、网页排版、去 AI 味、个人语气档案与作品库。",
   "icon": "icon.svg",
   "type": "module",
@@ -18,7 +18,6 @@
   "files": [
     "lib",
     "skills",
-    "gallery",
     "locale",
     "icon.svg",
     "README.md",
